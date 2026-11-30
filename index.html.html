@@ -1274,5 +1274,31 @@
       updateHUD();
     };
   </script>
-</body>
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://bltwntqzshdutlpftmwq.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_5u1Wad8MLrJfCu4EEbt9Gw_iOsCGtN0';
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  window.officeDB = supabase;
+
+  // دالة لاختبار الاتصال وجلب العملاء والموافقات والرسائل
+  window.syncOfficeCloud = async function () {
+    const [{ data: leads }, { data: approvals }, { data: messages }] = await Promise.all([
+      supabase.from('leads').select('*').order('created_at', { ascending: false }),
+      supabase.from('approvals').select('*').order('created_at', { ascending: false }),
+      supabase.from('chat_messages').select('*').order('created_at', { ascending: true })
+    ]);
+    return { leads: leads || [], approvals: approvals || [], messages: messages || [] };
+  };
+
+  // دوال سريعة لحفظ عميل أو موافقة أو رسالة شات
+  window.saveLeadCloud = (row) => supabase.from('leads').insert(row).select();
+  window.saveApprovalCloud = (row) => supabase.from('approvals').insert(row).select();
+  window.updateApprovalDecision = (id, decision, owner_notes = '') =>
+    supabase.from('approvals').update({ decision, owner_notes }).eq('id', id).select();
+  window.saveChatMessageCloud = (employee_id, sender, message) =>
+    supabase.from('chat_messages').insert({ employee_id, sender, message }).select();
+</script></body>
 </html>
