@@ -1,0 +1,106 @@
+name: AI Office 24/7 Background Runner
+
+on:
+  schedule:
+    - cron: '0 */4 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  run-agents:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run AI Office Background Cycle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node -e '
+          (async () => {
+            const geminiKey = process.env.GEMINI_API_KEY;
+            const supaUrl = process.env.SUPABASE_URL;
+            const supaKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+            if (!geminiKey || !supaUrl || !supaKey) {
+              console.error("Missing required secrets: GEMINI_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY");
+              process.exit(1);
+            }
+
+            const prompt = `
+            أنت نظام تشغيل لمكتب افتراضي متخصص في بناء أنظمة التشغيل والمتابعة (Operations Systems) للشركات والمتاجر والبراندات في مصر والخليج.
+            قاعدة التسعير: يبدأ من 5,000 جنيه مصري حسب حجم الشركة وتعقيد الأقسام والمشاكل، ويشمل أسبوعين متابعة (أسبوع تدريب للفريق + أسبوع متابعة) مع إمكانية باقة متابعة شهرية اختيارية.
+            الموظفون: عمر (المدير العام)، طارق (أبحاث السوق)، سلمى (المبيعات والتواصل)، كريم (معماري السيستم)، ليلى (UI/UX)، نور (كتابة المحتوى)، هشام (المالية والتسعير)، مريم (الموارد البشرية).
+
+            ولّد مخرجات JSON صالحة فقط بدون أي نص إضافي أو علامات markdown بالشكل التالي:
+            {
+              "lead": {
+                "name": "اسم عميل أو براند مقترح في مصر أو الخليج",
+                "market": "مصر أو السعودية أو الإمارات",
+                "channel": "LinkedIn أو WhatsApp أو Instagram",
+                "problem": "مشكلة التشغيل والمتابعة المختصرة",
+                "size_tier": "بسيط أو متوسط أو متكامل",
+                "est_price": "مثال: 8,500 ج.م",
+                "status": "مرشح جديد"
+              },
+              "approval": {
+                "agent_name": "سلمى أو هشام أو عمر",
+                "title": "عنوان مختصر للمقترح أو الرسالة أو التسعير",
+                "details": "نص المقترح أو رسالة التواصل الرسمية الجاهزة لموافقة المالك"
+              }
+            }
+            `;
+
+            const geminiRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: prompt }] }],
+                  generationConfig: { responseMimeType: "application/json" }
+                })
+              }
+            );
+
+            if (!geminiRes.ok) {
+              const errText = await geminiRes.text();
+              throw new Error("Gemini API error: " + errText);
+            }
+
+            const geminiData = await geminiRes.json();
+            const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+            const parsed = JSON.parse(rawText);
+
+            const headers = {
+              "apikey": supaKey,
+              "Authorization": `Bearer ${supaKey}`,
+              "Content-Type": "application/json",
+              "Prefer": "return=representation"
+            };
+
+            if (parsed.lead && parsed.lead.name) {
+              const leadRes = await fetch(`${supaUrl}/rest/v1/leads`, {
+                method: "POST",
+                headers,
+                body: JSON.stringify(parsed.lead)
+              });
+              console.log("Lead insert status:", leadRes.status);
+            }
+
+            if (parsed.approval && parsed.approval.title) {
+              const approvalRes = await fetch(`${supaUrl}/rest/v1/approvals`, {
+                method: "POST",
+                headers,
+                body: JSON.stringify({
+                  agent_name: parsed.approval.agent_name || "سلمى",
+                  title: parsed.approval.title,
+                  details: parsed.approval.details || "",
+                  decision: "pending"
+                })
+              });
+              console.log("Approval insert status:", approvalRes.status);
+            }
+
+            console.log("24/7 background cycle completed successfully.");
+          })();
+          '
