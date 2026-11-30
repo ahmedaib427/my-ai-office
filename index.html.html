@@ -107,4 +107,1052 @@
                 متصل (Supabase + Cloud Ready)
               </span>
             </div>
-            <p class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">شركة أن
+            <p class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">شركة أنظمة التشغيل (Operations Systems) — مصر والخليج</p>
+          </div>
+        </div>
+
+        <!-- شارات الإحصائيات السريعة -->
+        <div class="hidden md:flex items-center gap-1.5 mr-2">
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+            8 موظفين AI
+          </span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+            <strong id="hud-working-count">8</strong> شغالين دلوقتي
+          </span>
+          <button onclick="openDrawer('approvals')" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5 shadow-2xs">
+            <span id="hud-approvals-badge" class="bg-amber-500 text-white px-1.5 rounded-full text-[11px]">3</span>
+            <span>مستني موافقتك</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- أزرار التحكم والنوافذ -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="openDrawer('approvals')" class="md:hidden px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
+          <span>الموافقات</span>
+          <span id="hud-approvals-badge-sm" class="bg-amber-600 text-white px-1.5 rounded-full text-[10px]">3</span>
+        </button>
+        <button onclick="openDrawer('pipeline')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition">
+          العملاء والمهام
+        </button>
+        <button onclick="openDrawer('report')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition">
+          التقرير اليومي
+        </button>
+        <button onclick="openDrawer('cloud')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition">
+          ☁️ التشغيل 24/7 و Supabase
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- أزرار زوايا الكاميرا السريعة (أعلى اليمين تحت الهيدر)      -->
+  <!-- ========================================================= -->
+  <div class="fixed top-16 right-3 sm:right-6 z-20 flex flex-wrap gap-1.5">
+    <button onclick="setCameraPreset('overview')" class="px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs hover:bg-slate-900 hover:text-white text-slate-800 text-xs font-bold border border-slate-200 shadow-xs transition">
+      🏢 المكتب كله
+    </button>
+    <button onclick="setCameraPreset('exec')" class="px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs hover:bg-slate-900 hover:text-white text-slate-800 text-xs font-bold border border-slate-200 shadow-xs transition">
+      👔 الإدارة والمالية
+    </button>
+    <button onclick="setCameraPreset('ops')" class="px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs hover:bg-slate-900 hover:text-white text-slate-800 text-xs font-bold border border-slate-200 shadow-xs transition">
+      ⚙️ المبيعات والسيستم
+    </button>
+    <button onclick="setCameraPreset('meeting')" class="px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs hover:bg-slate-900 hover:text-white text-slate-800 text-xs font-bold border border-slate-200 shadow-xs transition">
+      🤝 غرفة الاجتماعات
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- الشريط السفلي: اختيار أي موظف للدردشة المباشرة 1-on-1     -->
+  <!-- ========================================================= -->
+  <div class="fixed bottom-3 inset-x-0 z-20 px-3 sm:px-6 pointer-events-none">
+    <div class="max-w-6xl mx-auto bg-white/92 backdrop-blur-md border border-slate-200/90 rounded-2xl p-2 shadow-lg pointer-events-auto">
+      <div class="flex items-center justify-between px-2 pb-1.5 border-b border-slate-100 mb-1.5">
+        <span class="text-[11px] font-bold text-slate-600">💬 اضغط على أي موظف في المشهد الـ 3D أو من هنا لفتح شات خاص معاه:</span>
+        <span class="text-[10px] text-slate-400 hidden sm:inline">اسحب بالماوس للدوران • البكرة للتقريب</span>
+      </div>
+      <div id="bottom-agents-bar" class="flex items-center gap-2 overflow-x-auto custom-scroll pb-1">
+        <!-- تُملأ تلقائياً بالموظفين الثمانية -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- نافذة الشات الفردي مع الموظف المختار (1-on-1 Agent Chat)  -->
+  <!-- ========================================================= -->
+  <aside id="agent-chat-drawer" class="hidden fixed top-16 bottom-24 left-3 sm:left-6 z-30 w-[calc(100%-1.5rem)] sm:w-[410px] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+    
+    <!-- رأس نافذة الشات -->
+    <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div id="chat-agent-avatar" class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-base shrink-0">
+          ع
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h2 id="chat-agent-name" class="text-sm font-extrabold leading-tight">عمر — المدير العام</h2>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <p id="chat-agent-dept" class="text-[11px] text-slate-300">الإدارة العامة وصندوق الموافقات</p>
+        </div>
+      </div>
+      <button onclick="closeAgentChat()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold transition">
+        ✕
+      </button>
+    </div>
+
+    <!-- شريط المهام السريعة الجاهزة للموظف -->
+    <div id="chat-quick-prompts" class="p-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto custom-scroll shrink-0">
+      <!-- أزرار مقترحة حسب تخصص الموظف -->
+    </div>
+
+    <!-- سجل المحادثة بينك وبين الموظف -->
+    <div id="chat-messages-box" class="flex-1 p-3.5 overflow-y-auto custom-scroll space-y-3 bg-slate-50/40">
+      <!-- الرسائل -->
+    </div>
+
+    <!-- إدخال الرسالة -->
+    <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
+      <input id="chat-input" type="text" autocomplete="off" placeholder="اكتب رسالتك أو اطلب مهمة من الموظف..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-slate-900 bg-slate-50 focus:bg-white" />
+      <button id="chat-send-btn" type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0">
+        إرسال
+      </button>
+    </form>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- النوافذ المنبثقة للإدارة (الموافقات / العملاء / التقرير / السحابة) -->
+  <!-- ========================================================= -->
+  <div id="modal-backdrop" onclick="closeDrawer()" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs"></div>
+
+  <div id="main-drawer" class="hidden fixed inset-y-4 right-4 left-4 md:left-auto md:w-[680px] z-50 bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div>
+        <h2 id="drawer-title" class="text-base sm:text-lg font-extrabold text-slate-900">صندوق الموافقات</h2>
+        <p id="drawer-subtitle" class="text-xs text-slate-500 mt-0.5">مراجعة واعتماد قرارات الفريق</p>
+      </div>
+      <button onclick="closeDrawer()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold flex items-center justify-center">
+        ✕
+      </button>
+    </div>
+
+    <div id="drawer-body" class="flex-1 p-5 overflow-y-auto custom-scroll space-y-4">
+      <!-- محتوى النافذة يتبدل حسب التبويب المختار -->
+    </div>
+  </div>
+
+  <!-- إشعار Toast أنيق -->
+  <div id="toast-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 border border-slate-700">
+    <span id="toast-icon" class="text-emerald-400">✓</span>
+    <span id="toast-msg">تم التنفيذ</span>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. تعريف الموظفين الـ 8 (AI Agents) وأدوارهم وأماكنهم في 3D
+    // =========================================================
+    const AGENTS = [
+      {
+        id: 'gm',
+        name: 'عمر',
+        fullName: 'عمر — المدير العام',
+        dept: 'الإدارة العامة وصندوق الموافقات',
+        color: '#f59e0b',
+        shirtHex: 0xf59e0b,
+        homePos: { x: -10, z: -7 },
+        status: 'ينسق المكتب',
+        systemPrompt: 'أنت عمر، المدير العام لمكتب افتراضي متخصص في بناء أنظمة التشغيل والمتابعة (Operations Systems) للشركات والبراندات في مصر والخليج باللغة العربية الرسمية. دورك تنسيق الفريق، تلخيص الحالة للمالك (الذي يملك 1-2 ساعة يومياً)، وإعداد التقارير اليومية. ممنوع اتخاذ أي قرار خارجي دون موافقة المالك.',
+        quickPrompts: [
+          'اعطني تقرير نهاية اليوم الملخص',
+          'رتب لي أولوياتي في الساعة المتاحة لي اليوم',
+          'ما هي أهم القرارات المعلقة في صندوق الموافقات؟'
+        ],
+        welcomeMsg: 'أهلاً بك يا مدير. أنا عمر (المدير العام). أتابع سير العمل بين الأقسام الـ 8 وأجهز لك ملخصات واضحة تناسب وقتك اليومي. تحب نبدأ بمراجعة إيه النهارده؟'
+      },
+      {
+        id: 'research',
+        name: 'طارق',
+        fullName: 'طارق — أبحاث السوق والعملاء',
+        dept: 'أبحاث السوق والعملاء',
+        color: '#8b5cf6',
+        shirtHex: 0x8b5cf6,
+        homePos: { x: -3.5, z: -7 },
+        status: 'يبحث عن عملاء',
+        systemPrompt: 'أنت طارق، مسؤول أبحاث السوق والعملاء في شركة أنظمة تشغيل (Operations Systems) في مصر والخليج. مهمتك تحديد الشركات والبراندات والمتاجر الإلكترونية وشركات التوظيف التي تعاني من فوضى التشغيل والمتابعة وتحتاج سيستم مخصص.',
+        quickPrompts: [
+          'رشّح 3 أنواع عملاء في مصر والخليج نركز عليهم الأسبوع ده',
+          'إيه أبرز مشاكل التشغيل عند براندات الملابس أونلاين؟',
+          'جهّز بروفايل عميل مثالي في السعودية'
+        ],
+        welcomeMsg: 'أهلاً بك! أنا طارق من قسم أبحاث السوق. أركز على إيجاد الشركات والبراندات في مصر والخليج التي تعاني من تشتت الطلبات والمخزون وفريق العمل. تحب أبحث لك عن أي قطاع دلوقتي؟'
+      },
+      {
+        id: 'sales',
+        name: 'سلمى',
+        fullName: 'سلمى — المبيعات والتواصل',
+        dept: 'المبيعات والتواصل',
+        color: '#ec4899',
+        shirtHex: 0xec4899,
+        homePos: { x: -10, z: 5.5 },
+        status: 'تجهز رسائل تواصل',
+        systemPrompt: 'أنتِ سلمى، مسؤولة المبيعات والتواصل في شركة أنظمة تشغيل (Operations Systems) في مصر والخليج. نبرتك رسمية ومقنعة. تستخدمين LinkedIn والإيميل للشركات، وWhatsApp وInstagram للبراندات. المالك هو من يدخل بنفسه في مرحلة الميتنج لإتمام الديل. أي رسالة يجب أن تُعرض على المالك للموافقة أولاً.',
+        quickPrompts: [
+          'اكتبي رسالة تواصل رسمية لشركة عبر LinkedIn',
+          'اكتبي رسالة واتساب مختصرة لبراند ملابس',
+          'جهّزي أسئلة تصفية العميل قبل ما أدخل معاه الميتنج'
+        ],
+        welcomeMsg: 'أهلاً بك! أنا سلمى (المبيعات والتواصل). أجهز لك رسائل التواصل الرسمية لـ LinkedIn والإيميل للشركات، وWhatsApp وInstagram للبراندات، وأجهز لك العميل قبل ما تدخل معاه الميتنج بنفسك. نبدأ بأي رسالة؟'
+      },
+      {
+        id: 'workflow',
+        name: 'كريم',
+        fullName: 'كريم — معماري السيستم',
+        dept: 'هندسة سير العمل والمنتج',
+        color: '#10b981',
+        shirtHex: 0x10b981,
+        homePos: { x: -3.5, z: 5.5 },
+        status: 'يصمم Workflow',
+        systemPrompt: 'أنت كريم، معماري أنظمة التشغيل والـ Workflow. تساعد المالك في تحليل مشاكل العميل وتحويلها إلى خطوات عمل (Workflow) وجداول مترابطة (مثل Google Sheets) وتحديد مراحل التسليم (بناء السيستم + أسبوع تدريب + أسبوع متابعة).',
+        quickPrompts: [
+          'صمّم Workflow لسيستم متابعة طلبات ومخزون لبراند',
+          'إيه خطوات تسليم السيستم للعميل في أول أسبوعين؟',
+          'قترح هيكل شيت لشركة توظيف'
+        ],
+        welcomeMsg: 'أهلاً يا هندسة! أنا كريم (معماري السيستم). قولّي إيه المشكلة اللي بيواجهها العميل في شغله وأنا أرسم لك خطوات الـ Workflow والجداول المناسبة عشان تبني السيستم بأسرع وقت.'
+      },
+      {
+        id: 'design',
+        name: 'ليلى',
+        fullName: 'ليلى — مصممة UI/UX',
+        dept: 'التصميم وتجربة الاستخدام',
+        color: '#0ea5e9',
+        shirtHex: 0x0ea5e9,
+        homePos: { x: 3.5, z: 5.5 },
+        status: 'تنظم الواجهات',
+        systemPrompt: 'أنتِ ليلى، مصممة UI/UX وتجربة استخدام في شركة أنظمة تشغيل. تقترحين تنظيم الشاشات، الألوان المريحة للعين، لوحات المؤشرات (Dashboards)، وتجربة استخدام سهلة لموظفي العميل.',
+        quickPrompts: [
+          'اقترحي تقسيمة ألوان وأعمدة مريحة لداشبورد مبيعات',
+          'إزاي نخلي الشيت سهل على الموظفين في أسبوع التدريب؟',
+          'صمّمي هيكل صفحة عرض تعريفي للسيستم'
+        ],
+        welcomeMsg: 'أهلاً بك! أنا ليلى (UI/UX). دوري أخلي كل سيستم تبنيه شكله احترافي ومنظم وسهل الاستخدام على فريق العميل. تحب ننسق واجهة أي سيستم دلوقتي؟'
+      },
+      {
+        id: 'content',
+        name: 'نور',
+        fullName: 'نور — كاتبة المحتوى',
+        dept: 'كتابة المحتوى والعروض',
+        color: '#f97316',
+        shirtHex: 0xf97316,
+        homePos: { x: 10, z: 5.5 },
+        status: 'تكتب العروض',
+        systemPrompt: 'أنتِ نور، كاتبة محتوى وعروض فنية باللغة العربية الرسمية لشركة أنظمة تشغيل في مصر والخليج. تكتبين عروض الأسعار، ملفات التعريف، وأدلة تدريب الموظفين.',
+        quickPrompts: [
+          'اكتبي عرض فني رسمي لعميل بعد الميتنج',
+          'جهّزي خطة أسبوع تدريب الموظفين على السيستم',
+          'اكتبي نبذة رسمية عن شركتنا لبروفايل LinkedIn'
+        ],
+        welcomeMsg: 'أهلاً بك! أنا نور (كتابة المحتوى). أجهز لك العروض الرسمية للعملاء وكتيبات الشرح الخاصة بأسبوع تدريب الموظفين. تحب أكتب لك إيه؟'
+      },
+      {
+        id: 'finance',
+        name: 'هشام',
+        fullName: 'هشام — المالية والتسعير',
+        dept: 'المالية والتسعير',
+        color: '#475569',
+        shirtHex: 0x475569,
+        homePos: { x: 3.5, z: -7 },
+        status: 'يحسب التسعير',
+        systemPrompt: 'أنت هشام، المدير المالي والتسعير في شركة أنظمة تشغيل في مصر والخليج. قاعدة التسعير: يبدأ الحد الأدنى للسيستم من 5,000 جنيه مصري ويتدرج حسب حجم الشركة وتعقيد الأقسام والمشاكل، ويشمل السعر أسبوعين متابعة (أسبوع تدريب للموظفين + أسبوع متابعة)، مع إمكانية إضافة باقة متابعة شهرية اختيارية بعد الأسبوعين.',
+        quickPrompts: [
+          'احسب تسعيرة عادلة لسيستم مبيعات ومخزون لبراند متوسط',
+          'كم نسعّر سيستم متكامل لـ 3 أقسام في شركة بالخليج؟',
+          'اقترح باقة متابعة شهرية اختيارية بعد الأسبوعين'
+        ],
+        welcomeMsg: 'أهلاً بك! أنا هشام (المالية والتسعير). بساعدك تحط تسعيرة عادلة تبدأ من 5,000 جنيه مصري وتتصاعد حسب حجم السيستم وتعقيده، مع حساب تكلفة أسبوعي التدريب والمتابعة. ابعتلي تفاصيل العميل وأنا أسعّره لك فوراً.'
+      },
+      {
+        id: 'hr',
+        name: 'مريم',
+        fullName: 'مريم — الموارد البشرية',
+        dept: 'الموارد البشرية وتنظيم الفريق',
+        color: '#eab308',
+        shirtHex: 0xeab308,
+        homePos: { x: 10, z: -7 },
+        status: 'جاهزة للتنظيم',
+        systemPrompt: 'أنتِ مريم، مسؤولة الموارد البشرية وتنظيم فريق الـ AI Agents. تساعدين المالك في توزيع المهام وتحديد متى يحتاج إضافة Agent جديد أو مساعد بشري مع نمو الأرباح.',
+        quickPrompts: [
+          'إمتى أحتاج أضيف موظف أو Agent جديد مع زيادة العملاء؟',
+          'وزّع مهام الـ 8 موظفين على ساعتي شغلي اليومية',
+          'اكتبي وصف وظيفي لمساعد تنفيذ شيتات مستقبلاً'
+        ],
+        welcomeMsg: 'أهلاً بك! أنا مريم (الموارد البشرية). أتأكد إن كل موظف في المكتب عارف دوره بالظبط عشان نوفر وقتك، وبساعدك تخطط للتوسع لما الأرباح تزيد.'
+      }
+    ];
+
+    // =========================================================
+    // 2. حالة التطبيق والتخزين المحلي (State Management)
+    // =========================================================
+    const DEFAULT_STATE = {
+      approvals: [
+        {
+          id: 'AP-001',
+          agent: 'سلمى (المبيعات والتواصل)',
+          type: 'رسالة تواصل أولية — Instagram',
+          content: 'تحية طيبة لإدارة البراند. نساعد أصحاب البراندات في بناء أنظمة تشغيل ومتابعة مخصصة (للطلبات، المخزون، وفريق العمل) بدلاً من التشتت اليدوي، مع أسبوعين متابعة وتدريب كامل للموظفين. يسعدنا مشاركة تصور مختصر يناسب عملكم.',
+          status: 'pending'
+        },
+        {
+          id: 'AP-002',
+          agent: 'هشام (المالية والتسعير)',
+          type: 'اعتماد تسعير مبدئي — براند متوسط (8,500 ج.م)',
+          content: 'التسعير المقترح لسيستم ربط الطلبات بالمخزون وتقارير المبيعات: 8,500 جنيه مصري (يشمل بناء السيستم + أسبوع تدريب للفريق + أسبوع متابعة)، مع إتاحة باقة متابعة شهرية اختيارية بـ 2,000 ج.م بعد انتهاء الأسبوعين.',
+          status: 'pending'
+        },
+        {
+          id: 'AP-003',
+          agent: 'سلمى (المبيعات والتواصل)',
+          type: 'رسالة رسمية لشركة توظيف — LinkedIn',
+          content: 'السلام عليكم، نعمل مع الشركات في مصر والخليج على تصميم أنظمة تشغيل ومتابعة مخصصة تربط مراحل العمل والتقارير في لوحة واحدة واضحة، شاملة أسبوع تدريب للفريق وأسبوع متابعة. هل يتاح وقت لاجتماع تعريفي قصير؟',
+          status: 'pending'
+        }
+      ],
+      leads: [
+        { id: 'CL-001', name: 'براند أزياء مودرن (مصر)', market: 'مصر', channel: 'Instagram', problem: 'تشتت متابعة الطلبات والمرتجعات', tier: 'متوسط', price: 8500, status: 'بانتظار موافقة تواصل' },
+        { id: 'CL-002', name: 'شركة مسار للتوظيف (السعودية)', market: 'السعودية', channel: 'LinkedIn', problem: 'متابعة المرشحين والمقابلات', tier: 'متكامل', price: 15000, status: 'جاهز لميتنج الاتفاق' },
+        { id: 'CL-003', name: 'متجر مستلزمات قهوة (مصر)', market: 'مصر', channel: 'WhatsApp', problem: 'ضبط جرد المخزون والشحن', tier: 'بسيط', price: 5500, status: 'مرشح جديد' }
+      ],
+      chats: {}
+    };
+
+    let appState = JSON.parse(localStorage.getItem('virtual_office_3d_v1')) || DEFAULT_STATE;
+    let activeChatAgentId = null;
+
+    AGENTS.forEach(a => {
+      if (!appState.chats[a.id] || appState.chats[a.id].length === 0) {
+        appState.chats[a.id] = [{ sender: 'agent', text: a.welcomeMsg, time: 'الآن' }];
+      }
+    });
+
+    function saveState() {
+      localStorage.setItem('virtual_office_3d_v1', JSON.stringify(appState));
+      updateHUD();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-banner');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function updateHUD() {
+      const pending = appState.approvals.filter(a => a.status === 'pending').length;
+      document.getElementById('hud-approvals-badge').textContent = pending;
+      document.getElementById('hud-approvals-badge-sm').textContent = pending;
+      document.getElementById('hud-working-count').textContent = AGENTS.length;
+    }
+
+    // =========================================================
+    // 3. بناء مشهد المكتب ثلاثي الأبعاد (Three.js 3D Scene)
+    // =========================================================
+    let scene, camera, renderer;
+    let agentMeshes = [];
+    let roomLabelsData = [];
+    let raycaster = new THREE.Raycaster();
+    let pointerNDC = new THREE.Vector2();
+
+    let camTarget = new THREE.Vector3(0, 0, 0);
+    let camSpherical = { radius: 27, theta: 0.55, phi: 0.92 };
+    let desiredCamTarget = new THREE.Vector3(0, 0, 0);
+    let desiredSpherical = { radius: 27, theta: 0.55, phi: 0.92 };
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let dragDistance = 0;
+
+    function init3DOffice() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xeef2f6);
+      scene.fog = new THREE.Fog(0xeef2f6, 38, 75);
+
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 150);
+      updateCameraTransform(true);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+      dirLight.position.set(16, 28, 18);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 2;
+      dirLight.shadow.camera.far = 65;
+      const d = 20;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      scene.add(dirLight);
+
+      const floorGeo = new THREE.BoxGeometry(28, 0.5, 20);
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.position.y = -0.25;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const gridHelper = new THREE.GridHelper(27, 27, 0xdbeafe, 0xe2e8f0);
+      gridHelper.position.y = 0.01;
+      scene.add(gridHelper);
+
+      const rooms = [
+        { title: 'الإدارة العامة وصندوق الموافقات', x: -10, z: -7, w: 6, d: 5.2, color: 0xfef3c7 },
+        { title: 'أبحاث السوق والعملاء', x: -3.5, z: -7, w: 6, d: 5.2, color: 0xf3e8ff },
+        { title: 'المالية والتسعير', x: 3.5, z: -7, w: 6, d: 5.2, color: 0xe2e8f0 },
+        { title: 'الموارد البشرية', x: 10, z: -7, w: 6, d: 5.2, color: 0xfef9c3 },
+        { title: 'المبيعات والتواصل', x: -10, z: 5.5, w: 6, d: 5.5, color: 0xfce7f3 },
+        { title: 'هندسة السيستم والـ Workflow', x: -3.5, z: 5.5, w: 6, d: 5.5, color: 0xdcfce7 },
+        { title: 'التصميم UI/UX', x: 3.5, z: 5.5, w: 6, d: 5.5, color: 0xe0f2fe },
+        { title: 'كتابة المحتوى', x: 10, z: 5.5, w: 6, d: 5.5, color: 0xffedd5 },
+        { title: 'غرفة اجتماعات الديلز', x: -8.5, z: -0.7, w: 7.5, d: 4.2, color: 0xe2e8f0 }
+      ];
+
+      rooms.forEach(r => {
+        const rugGeo = new THREE.BoxGeometry(r.w - 0.25, 0.06, r.d - 0.25);
+        const rugMat = new THREE.MeshStandardMaterial({ color: r.color, roughness: 0.9 });
+        const rug = new THREE.Mesh(rugGeo, rugMat);
+        rug.position.set(r.x, 0.03, r.z);
+        rug.receiveShadow = true;
+        scene.add(rug);
+
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0x94a3b8,
+          transparent: true,
+          opacity: 0.28,
+          roughness: 0.1
+        });
+        const wallH = 1.15;
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(r.w, wallH, 0.08), glassMat);
+        backWall.position.set(r.x, wallH / 2, r.z - r.d / 2);
+        scene.add(backWall);
+
+        const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, wallH, r.d), glassMat);
+        sideWall.position.set(r.x + r.w / 2, wallH / 2, r.z);
+        scene.add(sideWall);
+
+        const labelEl = document.createElement('div');
+        labelEl.className = 'room-label px-2 py-0.5 rounded-md bg-white/80 text-slate-700 text-[10px] font-extrabold border border-slate-200/80 shadow-2xs whitespace-nowrap';
+        labelEl.textContent = r.title;
+        document.getElementById('labels-layer').appendChild(labelEl);
+        roomLabelsData.push({ el: labelEl, pos: new THREE.Vector3(r.x, 0.2, r.z + r.d / 2 - 0.5) });
+      });
+
+      AGENTS.forEach(agent => {
+        createDeskSetup(agent.homePos.x, agent.homePos.z - 0.8);
+      });
+
+      createMeetingTable(-8.5, -0.7);
+      createPlant(0, -0.7);
+      createPlant(6.5, -0.7);
+      createPlant(12.5, -0.7);
+
+      AGENTS.forEach((agent, idx) => {
+        const charObj = create3DEmployee(agent, idx);
+        agentMeshes.push(charObj);
+        scene.add(charObj.group);
+      });
+
+      renderBottomAgentsBar();
+      updateHUD();
+      setupPointerControls(container);
+      window.addEventListener('resize', onWindowResize);
+      animate();
+    }
+
+    function createDeskSetup(x, z) {
+      const deskGroup = new THREE.Group();
+      deskGroup.position.set(x, 0, z);
+
+      const top = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 0.1, 1.05),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+      );
+      top.position.y = 0.78;
+      top.castShadow = true;
+      top.receiveShadow = true;
+      deskGroup.add(top);
+
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+      [[-0.95, -0.4], [0.95, -0.4], [-0.95, 0.4], [0.95, 0.4]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.78, 0.08), legMat);
+        leg.position.set(lx, 0.39, lz);
+        deskGroup.add(leg);
+      });
+
+      const monitor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, 0.52, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b })
+      );
+      monitor.position.set(0, 1.15, -0.15);
+      monitor.castShadow = true;
+      deskGroup.add(monitor);
+
+      const screen = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.77, 0.44),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      screen.position.set(0, 1.15, -0.115);
+      deskGroup.add(screen);
+
+      scene.add(deskGroup);
+    }
+
+    function createMeetingTable(x, z) {
+      const table = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.45, 1.45, 0.12, 24),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+      );
+      table.position.set(x, 0.75, z);
+      table.castShadow = true;
+      scene.add(table);
+
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.25, 0.5, 0.75, 16),
+        new THREE.MeshStandardMaterial({ color: 0x334155 })
+      );
+      base.position.set(x, 0.375, z);
+      scene.add(base);
+    }
+
+    function createPlant(x, z) {
+      const pot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.2, 0.45, 12),
+        new THREE.MeshStandardMaterial({ color: 0xd97706 })
+      );
+      pot.position.set(x, 0.225, z);
+      pot.castShadow = true;
+      scene.add(pot);
+
+      const leaves = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.45, 1),
+        new THREE.MeshStandardMaterial({ color: 0x16a34a })
+      );
+      leaves.position.set(x, 0.75, z);
+      leaves.castShadow = true;
+      scene.add(leaves);
+    }
+
+    function create3DEmployee(agent, index) {
+      const group = new THREE.Group();
+      group.position.set(agent.homePos.x, 0, agent.homePos.z + 0.35);
+
+      const bodyMat = new THREE.MeshStandardMaterial({ color: agent.shirtHex, roughness: 0.5 });
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.75, 16), bodyMat);
+      torso.position.y = 0.85;
+      torso.castShadow = true;
+      torso.userData.agentId = agent.id;
+      group.add(torso);
+
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+      const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 12), pantsMat);
+      leftLeg.position.set(-0.11, 0.25, 0);
+      leftLeg.userData.agentId = agent.id;
+      group.add(leftLeg);
+
+      const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 12), pantsMat);
+      rightLeg.position.set(0.11, 0.25, 0);
+      rightLeg.userData.agentId = agent.id;
+      group.add(rightLeg);
+
+      const headMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 });
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 18, 18), headMat);
+      head.position.y = 1.48;
+      head.castShadow = true;
+      head.userData.agentId = agent.id;
+      group.add(head);
+
+      const labelEl = document.createElement('button');
+      labelEl.type = 'button';
+      labelEl.className = 'agent-label px-2.5 py-1 rounded-xl bg-white/95 text-slate-900 border border-slate-200 shadow-md flex items-center gap-1.5 whitespace-nowrap';
+      labelEl.innerHTML = `
+        <span class="w-2 h-2 rounded-full shrink-0" style="background:${agent.color}"></span>
+        <span class="text-[11px] font-extrabold">${agent.name}</span>
+        <span class="text-[10px] text-slate-500 hidden sm:inline">• ${agent.status}</span>
+      `;
+      labelEl.onclick = () => openAgentChat(agent.id);
+      document.getElementById('labels-layer').appendChild(labelEl);
+
+      return {
+        agent,
+        group,
+        head,
+        labelEl,
+        phase: index * 0.85,
+        hitMeshes: [torso, leftLeg, rightLeg, head]
+      };
+    }
+
+    function updateCameraTransform(instant = false) {
+      if (instant) {
+        camTarget.copy(desiredCamTarget);
+        camSpherical.radius = desiredSpherical.radius;
+        camSpherical.theta = desiredSpherical.theta;
+        camSpherical.phi = desiredSpherical.phi;
+      } else {
+        camTarget.lerp(desiredCamTarget, 0.1);
+        camSpherical.radius += (desiredSpherical.radius - camSpherical.radius) * 0.1;
+        camSpherical.theta += (desiredSpherical.theta - camSpherical.theta) * 0.1;
+        camSpherical.phi += (desiredSpherical.phi - camSpherical.phi) * 0.1;
+      }
+
+      const sinPhi = Math.sin(camSpherical.phi);
+      const x = camTarget.x + camSpherical.radius * sinPhi * Math.sin(camSpherical.theta);
+      const y = camTarget.y + camSpherical.radius * Math.cos(camSpherical.phi);
+      const z = camTarget.z + camSpherical.radius * sinPhi * Math.cos(camSpherical.theta);
+
+      camera.position.set(x, y, z);
+      camera.lookAt(camTarget);
+    }
+
+    function setCameraPreset(preset) {
+      if (preset === 'overview') {
+        desiredCamTarget.set(0, 0, 0);
+        desiredSpherical = { radius: 27, theta: 0.55, phi: 0.92 };
+      } else if (preset === 'exec') {
+        desiredCamTarget.set(0, 0, -6.5);
+        desiredSpherical = { radius: 15, theta: 0.35, phi: 0.85 };
+      } else if (preset === 'ops') {
+        desiredCamTarget.set(0, 0, 5.5);
+        desiredSpherical = { radius: 15, theta: -0.35, phi: 0.85 };
+      } else if (preset === 'meeting') {
+        desiredCamTarget.set(-8.5, 0, -0.7);
+        desiredSpherical = { radius: 9.5, theta: 0.65, phi: 0.82 };
+      }
+      showToast('تم تغيير زاوية الكاميرا');
+    }
+
+    function setupPointerControls(container) {
+      container.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragDistance = 0;
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        dragDistance += Math.hypot(dx, dy);
+        prevPointer = { x: e.clientX, y: e.clientY };
+
+        desiredSpherical.theta -= dx * 0.0065;
+        desiredSpherical.phi = Math.max(0.35, Math.min(1.25, desiredSpherical.phi - dy * 0.0055));
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        const wasClick = isDragging && dragDistance < 6;
+        isDragging = false;
+        if (wasClick) {
+          checkAgentClick(e.clientX, e.clientY);
+        }
+      });
+
+      container.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        desiredSpherical.radius = Math.max(8, Math.min(42, desiredSpherical.radius + e.deltaY * 0.015));
+      }, { passive: false });
+    }
+
+    function checkAgentClick(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+      const targets = agentMeshes.flatMap(m => m.hitMeshes);
+      const hits = raycaster.intersectObjects(targets, false);
+      if (hits.length > 0 && hits[0].object.userData.agentId) {
+        openAgentChat(hits[0].object.userData.agentId);
+      }
+    }
+
+    function update2DLabels() {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      agentMeshes.forEach(item => {
+        const worldPos = new THREE.Vector3();
+        item.head.getWorldPosition(worldPos);
+        worldPos.y += 0.36;
+        worldPos.project(camera);
+
+        const visible = worldPos.z < 1;
+        item.labelEl.style.display = visible ? 'flex' : 'none';
+        if (visible) {
+          const sx = (worldPos.x * 0.5 + 0.5) * width;
+          const sy = (-worldPos.y * 0.5 + 0.5) * height;
+          item.labelEl.style.left = `${sx}px`;
+          item.labelEl.style.top = `${sy}px`;
+        }
+      });
+
+      roomLabelsData.forEach(room => {
+        const p = room.pos.clone().project(camera);
+        const visible = p.z < 1;
+        room.el.style.display = visible ? 'block' : 'none';
+        if (visible) {
+          const sx = (p.x * 0.5 + 0.5) * width;
+          const sy = (-p.y * 0.5 + 0.5) * height;
+          room.el.style.left = `${sx}px`;
+          room.el.style.top = `${sy}px`;
+        }
+      });
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = performance.now() * 0.0025;
+
+      agentMeshes.forEach(item => {
+        item.group.position.y = Math.sin(t + item.phase) * 0.035;
+        item.head.rotation.y = Math.sin(t * 0.6 + item.phase) * 0.18;
+      });
+
+      updateCameraTransform(false);
+      update2DLabels();
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================
+    // 4. الشات الفردي مع الموظفين (1-on-1 Agent Chat)
+    // =========================================================
+    function renderBottomAgentsBar() {
+      const bar = document.getElementById('bottom-agents-bar');
+      bar.innerHTML = AGENTS.map(agent => {
+        const isActive = activeChatAgentId === agent.id;
+        return `
+          <button type="button" onclick="openAgentChat('${agent.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2 shrink-0 transition ${
+            isActive
+              ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+              : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-200'
+          }">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${agent.color}"></span>
+            <span>${agent.name}</span>
+            <span class="text-[10px] ${isActive ? 'text-slate-300' : 'text-slate-500'}">${agent.dept.split(' ')[0]}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openAgentChat(agentId) {
+      const agent = AGENTS.find(a => a.id === agentId);
+      if (!agent) return;
+      activeChatAgentId = agentId;
+      renderBottomAgentsBar();
+
+      document.getElementById('agent-chat-drawer').classList.remove('hidden');
+      document.getElementById('chat-agent-avatar').textContent = agent.name.charAt(0);
+      document.getElementById('chat-agent-avatar').style.backgroundColor = agent.color;
+      document.getElementById('chat-agent-name').textContent = agent.fullName;
+      document.getElementById('chat-agent-dept').textContent = agent.dept;
+
+      const quickBox = document.getElementById('chat-quick-prompts');
+      quickBox.innerHTML = agent.quickPrompts.map(q => `
+        <button type="button" onclick="useQuickPrompt(${JSON.stringify(q)})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-900 hover:text-white text-slate-700 border border-slate-200 text-[11px] font-semibold whitespace-nowrap transition shrink-0">
+          ${q}
+        </button>
+      `).join('');
+
+      renderChatMessages();
+    }
+
+    function closeAgentChat() {
+      activeChatAgentId = null;
+      document.getElementById('agent-chat-drawer').classList.add('hidden');
+      renderBottomAgentsBar();
+    }
+
+    function useQuickPrompt(promptText) {
+      const input = document.getElementById('chat-input');
+      input.value = promptText;
+      input.focus();
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages-box');
+      const messages = appState.chats[activeChatAgentId] || [];
+      box.innerHTML = messages.map(m => {
+        const isUser = m.sender === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-start' : 'justify-end'}">
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-2xs ${
+              isUser
+                ? 'bg-slate-900 text-white rounded-br-xs'
+                : 'bg-white text-slate-800 border border-slate-200 rounded-bl-xs'
+            }">
+              <div class="whitespace-pre-line">${escapeHtml(m.text)}</div>
+              <div class="text-[10px] mt-1 ${isUser ? 'text-slate-300' : 'text-slate-400'}">${m.time}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateSmartAgentReply(agent, userText) {
+      if (agent.id === 'finance') {
+        return `بناءً على قاعدة التسعير المعتمدة (حد أدنى 5,000 ج.م ويتدرج حسب حجم الشركة وتعقيد الأقسام ويشمل أسبوع تدريب + أسبوع متابعة، مع إمكانية إضافة باقة متابعة شهرية اختيارية):\n• للبراند البسيط / متجر صغير: يبدأ من 5,500 إلى 7,500 ج.م.\n• للبراند المتوسط أو نشاط متعدد المراحل: من 8,500 إلى 12,500 ج.م.\n• للشركات أو أنظمة الأقسام المتعددة في مصر والخليج: من 15,000 ج.م فأعلى حسب نطاق العمل.\n\nإذا رغبت، يمكنني إضافة هذا التسعير كمسودة في صندوق الموافقات لاعتماده.`;
+      }
+      if (agent.id === 'sales') {
+        return `جهّزت لك صياغة رسمية ومقنعة لطلبك (${userText}):\n"تحية طيبة، نساعد الشركات والبراندات في مصر والخليج على بناء أنظمة تشغيل ومتابعة منظمة تقلل الهدر وتضبط سير العمل اليومي، شاملة أسبوع تدريب للفريق وأسبوع متابعة. يسعدنا مشاركة عرض مختصر أو ترتيب اجتماع تعريفي مع الإدارة."\n\nسيتم إرسال الرسائل الفعلية للعملاء فقط بعد موافقتك، ومرحلة الميتنج النهائي تتم معك مباشرة.`;
+      }
+      if (agent.id === 'workflow') {
+        return `تصميم الـ Workflow المقترح لطلبك (${userText}):\n1. جدول البيانات الرئيسي (Leads / Orders / Inventory) بحالات واضحة.\n2. لوحة متابعة وتنبيهات للحالات المتأخرة أو المعلقة.\n3. خطة التسليم: بناء السيستم ← أسبوع تدريب للفريق ← أسبوع متابعة وضبط نهائي.`;
+      }
+      if (agent.id === 'gm') {
+        const pendingCount = appState.approvals.filter(a => a.status === 'pending').length;
+        return `ملخص المكتب لوقتك اليومي:\n• العناصر المنتظرة لموافقتك في صندوق الموافقات: ${pendingCount} عناصر.\n• العملاء النشطون في المتابعة: ${appState.leads.length} عملاء.\n• أنصحك بالبدء بمراجعة بنود الموافقات المعلقة ثم متابعة العملاء الجاهزين للميتنج.`;
+      }
+      return `تم استلام طلبك في قسم (${agent.dept}): "${userText}".\nأقترح تقسيم التنفيذ إلى خطوات واضحة: تحديد المدخلات الأساسية، بناء نموذج العمل المقترح، ثم عرضه عليك للمراجعة والاعتماد قبل أي خطوة خارجية.`;
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      if (!activeChatAgentId) return;
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const agent = AGENTS.find(a => a.id === activeChatAgentId);
+      const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+      appState.chats[activeChatAgentId].push({ sender: 'user', text, time: nowTime });
+      const replyText = generateSmartAgentReply(agent, text);
+      appState.chats[activeChatAgentId].push({ sender: 'agent', text: replyText, time: nowTime });
+
+      if (typeof window.saveChatMessageCloud === 'function') {
+        window.saveChatMessageCloud(activeChatAgentId, 'user', text).catch(() => {});
+        window.saveChatMessageCloud(activeChatAgentId, 'agent', replyText).catch(() => {});
+      }
+
+      input.value = '';
+      saveState();
+      renderChatMessages();
+    }
+
+    // =========================================================
+    // 5. نوافذ الإدارة (الموافقات / العملاء / التقرير / السحابة)
+    // =========================================================
+    function openDrawer(tab) {
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.getElementById('main-drawer').classList.remove('hidden');
+      const titleEl = document.getElementById('drawer-title');
+      const subEl = document.getElementById('drawer-subtitle');
+      const bodyEl = document.getElementById('drawer-body');
+
+      if (tab === 'approvals') {
+        titleEl.textContent = 'صندوق الموافقات';
+        subEl.textContent = 'لا يتم إرسال أي رسالة خارجية أو اعتماد عرض إلا بموافقتك';
+        bodyEl.innerHTML = appState.approvals.map(item => `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-slate-900">${escapeHtml(item.type)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                item.status === 'approved'
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : item.status === 'rejected'
+                  ? 'bg-rose-100 text-rose-800'
+                  : 'bg-amber-100 text-amber-900'
+              }">${item.status === 'approved' ? 'معتمد' : item.status === 'rejected' ? 'مرفوض' : 'بانتظار قرارك'}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-semibold">مقترح من: ${escapeHtml(item.agent)}</p>
+            <p class="text-xs text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-200/80">${escapeHtml(item.content)}</p>
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="decideApproval('${item.id}', 'approved')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">موافقة</button>
+              <button onclick="decideApproval('${item.id}', 'rejected')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold transition">رفض</button>
+            </div>
+          </div>
+        `).join('');
+      } else if (tab === 'pipeline') {
+        titleEl.textContent = 'العملاء والمهام';
+        subEl.textContent = 'متابعة العملاء المحتملين في مصر والخليج';
+        bodyEl.innerHTML = `
+          <form onsubmit="addLeadFromDrawer(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="lead-name-input" required placeholder="اسم العميل أو البراند" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white" />
+            <input id="lead-market-input" required placeholder="السوق (مصر / السعودية / الخليج)" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white" />
+            <input id="lead-channel-input" required placeholder="القناة (LinkedIn / WhatsApp / Instagram)" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white" />
+            <input id="lead-price-input" type="number" min="5000" step="500" value="8500" placeholder="التسعير التقديري (ج.م)" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white" />
+            <input id="lead-problem-input" required placeholder="مشكلة التشغيل المطلوب حلها" class="sm:col-span-2 px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white" />
+            <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">+ إضافة عميل جديد</button>
+          </form>
+          <div class="space-y-2.5">
+            ${appState.leads.map(l => `
+              <div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">${escapeHtml(l.name)} <span class="text-slate-400 font-semibold">(${escapeHtml(l.market)} • ${escapeHtml(l.channel)})</span></div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(l.problem)}</div>
+                </div>
+                <div class="text-left">
+                  <div class="text-xs font-extrabold text-emerald-700">${Number(l.price || 5000).toLocaleString('ar-EG')} ج.م</div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(l.status)}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (tab === 'report') {
+        titleEl.textContent = 'التقرير اليومي للمكتب';
+        subEl.textContent = 'ملخص سريع يناسب وقت المتابعة اليومي (1-2 ساعة)';
+        const pendingCount = appState.approvals.filter(a => a.status === 'pending').length;
+        const approvedCount = appState.approvals.filter(a => a.status === 'approved').length;
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+              <div class="text-[11px] text-amber-800 font-bold">بانتظار موافقتك</div>
+              <div class="text-xl font-extrabold text-amber-950 mt-1">${pendingCount}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[11px] text-emerald-800 font-bold">عناصر معتمدة</div>
+              <div class="text-xl font-extrabold text-emerald-950 mt-1">${approvedCount}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+              <div class="text-[11px] text-sky-800 font-bold">إجمالي العملاء</div>
+              <div class="text-xl font-extrabold text-sky-950 mt-1">${appState.leads.length}</div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <div class="font-extrabold text-slate-900">أولويات اليوم المقترحة بواسطة عمر:</div>
+            <p>1. اعتماد أو تعديل المسودات المعلقة في صندوق الموافقات قبل بدء التواصل.</p>
+            <p>2. متابعة العملاء الجاهزين للميتنج وإتمام الاتفاق المباشر معك.</p>
+            <p>3. مراجعة هيكل الـ Workflow والتسعير للعملاء الجدد قبل إرسال العروض.</p>
+          </div>
+        `;
+      } else {
+        titleEl.textContent = 'التشغيل 24/7 وربط Supabase';
+        subEl.textContent = 'إعدادات قاعدة البيانات السحابية والتشغيل التلقائي';
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 space-y-2 text-xs text-slate-800 leading-relaxed">
+            <div class="font-extrabold text-emerald-950">حالة الاتصال السحابي:</div>
+            <p>المشروع مربوط بقاعدة بيانات Supabase على الرابط: <span class="font-mono font-bold">https://bltwntqzshdutlpftmwq.supabase.co</span></p>
+            <p>الجداول النشطة: <span class="font-mono font-bold">leads</span>، <span class="font-mono font-bold">approvals</span>، <span class="font-mono font-bold">chat_messages</span>.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <div class="font-extrabold text-slate-900">اختبار الاتصال من Console:</div>
+            <p>افتح Console في المتصفح واكتب <span class="font-mono bg-white px-2 py-0.5 rounded border">await syncOfficeCloud()</span> للتحقق من قراءة الجداول مباشرة.</p>
+          </div>
+        `;
+      }
+    }
+
+    function closeDrawer() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.getElementById('main-drawer').classList.add('hidden');
+    }
+
+    function decideApproval(id, status) {
+      const target = appState.approvals.find(a => a.id === id);
+      if (!target) return;
+      target.status = status;
+      saveState();
+      if (typeof window.updateApprovalDecision === 'function') {
+        window.updateApprovalDecision(id, status === 'approved' ? 'معتمد' : 'مرفوض').catch(() => {});
+      }
+      showToast(status === 'approved' ? 'تم اعتماد العنصر' : 'تم رفض العنصر');
+      openDrawer('approvals');
+    }
+
+    function addLeadFromDrawer(e) {
+      e.preventDefault();
+      const name = document.getElementById('lead-name-input').value.trim();
+      const market = document.getElementById('lead-market-input').value.trim();
+      const channel = document.getElementById('lead-channel-input').value.trim();
+      const price = Number(document.getElementById('lead-price-input').value) || 5000;
+      const problem = document.getElementById('lead-problem-input').value.trim();
+      if (!name || !problem) return;
+
+      const newLead = {
+        id: `CL-${String(appState.leads.length + 1).padStart(3, '0')}`,
+        name,
+        market,
+        channel,
+        problem,
+        tier: price >= 12000 ? 'متكامل' : price >= 7500 ? 'متوسط' : 'بسيط',
+        price,
+        status: 'مرشح جديد'
+      };
+      appState.leads.unshift(newLead);
+      saveState();
+
+      if (typeof window.saveLeadCloud === 'function') {
+        window.saveLeadCloud({
+          code: newLead.id,
+          name: newLead.name,
+          market: newLead.market,
+          channel: newLead.channel,
+          problem: newLead.problem,
+          size_tier: newLead.tier,
+          est_price: `${newLead.price} ج.م`,
+          status: newLead.status
+        }).catch(() => {});
+      }
+
+      showToast('تمت إضافة العميل الجديد');
+      openDrawer('pipeline');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', init3DOffice);
+  </script>
+
+  <!-- ربط قاعدة بيانات Supabase -->
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://bltwntqzshdutlpftmwq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_5u1Wad8MLrJfCu4EEbt9Gw_i0sCGv98';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    window.officeDB = supabase;
+
+    window.syncOfficeCloud = async function () {
+      const [{ data: leads }, { data: approvals }, { data: messages }] = await Promise.all([
+        supabase.from('leads').select('*').order('created_at', { ascending: false }),
+        supabase.from('approvals').select('*').order('created_at', { ascending: false }),
+        supabase.from('chat_messages').select('*').order('created_at', { ascending: true })
+      ]);
+      return { leads: leads || [], approvals: approvals || [], messages: messages || [] };
+    };
+
+    window.saveLeadCloud = (row) => supabase.from('leads').insert(row).select();
+    window.saveApprovalCloud = (row) => supabase.from('approvals').insert(row).select();
+    window.updateApprovalDecision = (id, decision, owner_notes = '') =>
+      supabase.from('approvals').update({ decision, owner_notes }).eq('id', id).select();
+    window.saveChatMessageCloud = (employee_id, sender, message) =>
+      supabase.from('chat_messages').insert({ employee_id, sender, message }).select();
+  </script>
+</body>
+</html>
