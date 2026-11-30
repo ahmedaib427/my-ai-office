@@ -12,17 +12,15 @@ jobs:
       - name: Run AI Office Background Cycle
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GSHEET_WEBHOOK_URL: ${{ secrets.GSHEET_WEBHOOK_URL }}
         run: |
           node -e '
           (async () => {
             const geminiKey = process.env.GEMINI_API_KEY;
-            const supaUrl = process.env.SUPABASE_URL;
-            const supaKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+            const sheetUrl = process.env.GSHEET_WEBHOOK_URL;
 
-            if (!geminiKey || !supaUrl || !supaKey) {
-              console.error("Missing required secrets: GEMINI_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY");
+            if (!geminiKey || !sheetUrl) {
+              console.error("Missing required secrets: GEMINI_API_KEY, GSHEET_WEBHOOK_URL");
               process.exit(1);
             }
 
@@ -71,44 +69,18 @@ jobs:
             const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
             const parsed = JSON.parse(rawText);
 
-            const headers = {
-              "apikey": supaKey,
-              "Authorization": `Bearer ${supaKey}`,
-              "Content-Type": "application/json",
-              "Prefer": "return=representation"
-            };
+            const sheetRes = await fetch(sheetUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(parsed)
+            });
 
-            if (parsed.lead && parsed.lead.name) {
-              const leadRes = await fetch(`${supaUrl}/rest/v1/leads`, {
-                method: "POST",
-                headers,
-                body: JSON.stringify(parsed.lead)
-              });
-              const leadBody = await leadRes.text();
-              console.log("Lead insert status:", leadRes.status, leadBody);
-              if (!leadRes.ok) {
-                throw new Error("Supabase leads insert failed: " + leadBody);
-              }
+            const sheetBody = await sheetRes.text();
+            console.log("Google Sheet response:", sheetRes.status, sheetBody);
+            if (!sheetRes.ok) {
+              throw new Error("Google Sheet webhook failed: " + sheetBody);
             }
 
-            if (parsed.approval && parsed.approval.title) {
-              const approvalRes = await fetch(`${supaUrl}/rest/v1/approvals`, {
-                method: "POST",
-                headers,
-                body: JSON.stringify({
-                  agent_name: parsed.approval.agent_name || "سلمى",
-                  title: parsed.approval.title,
-                  details: parsed.approval.details || "",
-                  decision: "pending"
-                })
-              });
-              const approvalBody = await approvalRes.text();
-              console.log("Approval insert status:", approvalRes.status, approvalBody);
-              if (!approvalRes.ok) {
-                throw new Error("Supabase approvals insert failed: " + approvalBody);
-              }
-            }
-
-            console.log("24/7 background cycle completed successfully.");
+            console.log("24/7 Google Sheets cycle completed successfully.");
           })();
           '
