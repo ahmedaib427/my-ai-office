@@ -24,6 +24,8 @@ jobs:
               process.exit(1);
             }
 
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
             const prompt = `
             أنت نظام تشغيل لمكتب افتراضي متخصص في بناء أنظمة التشغيل والمتابعة (Operations Systems) للشركات والمتاجر والبراندات في مصر والخليج.
             قاعدة التسعير: يبدأ من 5,000 جنيه مصري حسب حجم الشركة وتعقيد الأقسام والمشاكل، ويشمل أسبوعين متابعة (أسبوع تدريب للفريق + أسبوع متابعة) مع إمكانية باقة متابعة شهرية اختيارية.
@@ -50,24 +52,38 @@ jobs:
             }
             `;
 
-            const geminiRes = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text: prompt }] }],
-                  generationConfig: { responseMimeType: "application/json" }
-                })
-              }
-            );
+            let geminiData = null;
+            const maxAttempts = 3;
 
-            if (!geminiRes.ok) {
+            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+              const geminiRes = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseMimeType: "application/json" }
+                  })
+                }
+              );
+
+              if (geminiRes.ok) {
+                geminiData = await geminiRes.json();
+                break;
+              }
+
               const errText = await geminiRes.text();
-              throw new Error("Gemini API error: " + errText);
+              const isTemporary = geminiRes.status === 503 || geminiRes.status === 429 || geminiRes.status >= 500;
+              console.warn(`Gemini attempt ${attempt}/${maxAttempts} failed (${geminiRes.status}): ${errText}`);
+
+              if (!isTemporary || attempt === maxAttempts) {
+                throw new Error("Gemini API error: " + errText);
+              }
+
+              await sleep(attempt * 3000);
             }
 
-            const geminiData = await geminiRes.json();
             const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
             const parsed = JSON.parse(rawText);
 
